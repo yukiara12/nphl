@@ -11,6 +11,7 @@ pacman::p_load(
   tidyverse,
   skimr,
   lubridate,
+  broom,
   #記述統計・図表
   janitor,
   epikit,
