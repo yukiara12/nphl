@@ -53,27 +53,38 @@ theme_set(theme_bw(base_family = "jpfont"))
 
 
 ####データを読み込む
+##クリーニング後
+df_cleaned <- readRDS("~/R/nphl/saijo_quest_cleaned.rds")
 ##csvを読み込む
-df <- import(here("data","saijo2602.xlsx"))
+df_original <- import(here("data","saijo2602.xlsx"))
 
+##20-40台の女性に絞る
+df <- df_cleaned %>% filter(sex == "female") %>% 
+  filter(age_group %in% c("20-24","25-29","30-34","35-39","40-44","45-49"))
+##年齢を3つに分類
+df <- df %>% mutate(age = case_when(
+  age_group == "20-24" ~ "age20",
+  age_group == "25-29" ~ "age20",
+  age_group == "30-34" ~ "age30",
+  age_group == "35-39" ~ "age30",
+  age_group == "40-44" ~ "age40",
+  age_group == "45-49" ~ "age40"
+))
 
-
-##名前を整形
-df <- df %>% rename(
-  sex = "(性別)",
-  age = "(年齢 （※R8年4月1日現在）)",
-  work = "(職業：あなたご自身のお仕事は、大きく分けて以下のどれにあたりますか。 あてはまるものを1つお選びください。)",
-  area = "(居住地区)",
-  kyosyoku = "Q37あなたは、家庭（同居者を含む）、職場・学校、地域において、誰かと一緒に食事をすることはどのくらいありますか。",
-  Q41 = "Q41あなたは、自分には人とのつきあいがないと感じることがありますか。",
-  Q42 = "Q42あなたは、自分は取り残されていると感じることがありますか。",
-  Q43 = "Q43あなたは、自分は他の人たちから孤立していると感じることがありますか。",
-  Q19 = "Q1920歳以上の女性の方にお聞きします。あなたは、過去２年間に以下のがん検診を受けましたか。（（１）子宮がん(子宮頸がん)検診）"
-)
+##表を作る
+df1 <- df %>% select(age,q20_preconception, starts_with("q19"))
+df1 %>% tbl_summary(by = age, missing = "no")
 
 ##年齢の棒グラフを描く
-ggplot(df, aes(x = age, fill = age)) +
-  geom_bar()
+ggplot(df, aes(x = age_group, fill = age_group)) +
+  geom_bar(width = 0.8) +
+  scale_fill_brewer(palette = "Blues") +
+  theme_classic() +
+  theme(axis.title.x = element_text(size = 14),
+        axis.title.y = element_text(size = 14),
+        axis.text.x  = element_text(size = 12),
+        axis.text.y  = element_text(size = 12)
+  )
 
 ##地域の棒グラフを描く
 ggplot(df, aes(x = area, fill = area)) +
@@ -124,4 +135,3 @@ ggplot(df, aes(x = age, y = ucla, fill = age)) +
 #検診
 ggplot(df, aes(x= age, fill = Q19)) +
   geom_bar()
-  
